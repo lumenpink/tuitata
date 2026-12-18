@@ -1,0 +1,55 @@
+# Espelho de checks pro GitHub Actions.
+# Contrato: docs/ci-e-espelho-github.md
+# Canonico (Gambi): .forgejo/workflows/ci.yml — este arquivo espelha
+# SOMENTE os passos de verificacao do job `test` de la, na mesma imagem
+# hermetica publicada no GHCR. O job de CD nao roda aqui: ele publica
+# com credencial interna da fabrica e continua exclusivo do workflow
+# canonico.
+# Sem segredos neste arquivo: todas as dependencias sao publicas
+# (crates.io) e resolvem por leitura anonima.
+name: "CI (checks)"
+
+on:
+  push:
+    branches: ["main"]
+    tags: ["v*"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  test:
+    name: "Rust — Tests & Checks"
+    # Guarda: se a Forgejo ler este arquivo pelo fallback, o job e pulado.
+    if: github.server_url == 'https://github.com'
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/lumenpink/gost-ci-cross:latest
+    steps:
+      - name: "Checkout"
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # Passo so do espelho (contrato, ticket #4): em job de conteiner
+      # o safe.directory que o checkout registra vale so pra HOME
+      # temporaria dele; sem registrar de novo, o git do conteiner
+      # recusa o workspace por dubious ownership.
+      - name: "Registrar workspace como safe.directory"
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
+      - name: "Ensure Toolchain Components"
+        run: rustup component add rustfmt clippy 2>/dev/null || true
+
+      - name: "Format Check"
+        run: cargo fmt -- --check
+
+      - name: "Cargo Clippy"
+        run: cargo clippy --all-targets -- -D warnings
+
+      - name: "Cargo Test"
+        run: cargo test --verbose
