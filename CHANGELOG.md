@@ -3,6 +3,17 @@
 Todas as modificações notáveis deste projeto serão documentadas neste arquivo.
 O formato é baseado no [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/) e este projeto segue [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
+## [0.2.0] - 2026-12-18
+
+### Documentation
+- **ci:** documentar contrato do espelho de checks no GitHub (ref #4 - ph3)
+
+### Testing
+- **ci:** teste de contrato do espelho de checks no GitHub (red) (ref #4 - ph4)
+
+### Maintenance
+- **ci:** espelho de checks no GitHub e imagem gost-ci via GHCR no canonico (ref #4 - ph5)
+
 ## [Unreleased]
 
 ### Modificado
